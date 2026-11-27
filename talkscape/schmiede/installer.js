@@ -35,10 +35,14 @@ async function install(file) {
   try {
     const expected = await fetch('./package-manifest.json').then(response => response.json());
     const archive = await openZip(file);
-    const stylePath = expected.root + 'styles.css';
-    const styleHash = archive.entries.has(stylePath) ? await fingerprint(await archive.read(stylePath)) : null;
-    const match = styleHash !== expected.files['styles.css'] && styleHash === expected.previous?.['styles.css']
-      ? expected.previous : expected.files;
+    const probes = ['styles.css', 'Material/Kurzanleitung.pdf'];
+    if (!probes.every(path => archive.entries.has(expected.root + path))) {
+      throw new Error(`Bitte die vollständige ZIP zu „${title}“ auswählen.`);
+    }
+    const digests = await Promise.all(probes.map(async path => fingerprint(await archive.read(expected.root + path))));
+    const versions = [expected.files, expected.previous, ...(expected.older ?? [])].filter(Boolean);
+    const match = versions.find(version => probes.every((path, index) => version[path] === digests[index]));
+    if (!match) throw new Error('Die ZIP passt nicht zu dieser Ausgabe.');
     const paths = Object.entries(match);
     if (!paths.every(([path]) => archive.entries.has(expected.root + path))) {
       throw new Error(`Bitte die vollständige ZIP zu „${title}“ auswählen.`);

@@ -1,5 +1,5 @@
 importScripts('./storage.js','./range-response.js');
-const store=TalkscapeInstallStore,SHELL_CACHE=store.prefix+'shell-v3';
+const store=TalkscapeInstallStore,SHELL_CACHE=store.prefix+'shell-v4';
 const SHELL_FILES = [
   './index.html', './styles.css', './installer.js', './storage.js', './zip.js',
   './vendor/fflate-0.8.2.js', './manifest.webmanifest', './lesson-arcade.svg',
