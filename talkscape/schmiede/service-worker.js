@@ -1,5 +1,5 @@
 importScripts('./storage.js','./range-response.js');
-const store=TalkscapeInstallStore,SHELL_CACHE=store.prefix+'shell-v2';
+const store=TalkscapeInstallStore,SHELL_CACHE=store.prefix+'shell-v3';
 const SHELL_FILES = [
   './index.html', './styles.css', './installer.js', './storage.js', './zip.js',
   './vendor/fflate-0.8.2.js', './manifest.webmanifest', './lesson-arcade.svg',
@@ -12,7 +12,7 @@ self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url);if(url.origin!==base.origin||!url.pathname.startsWith(base.pathname)||!['GET','HEAD'].includes(e.request.method))return;
  if(url.pathname.startsWith(gamePath)){
   e.respondWith((async()=>{const installed=await store.read();if(installed){const response=await(await caches.open(installed.cacheName)).match(url.href,{ignoreSearch:true});if(response)return TalkscapeMediaResponse(response,e.request.headers.get('Range'),e.request.method);}
-   if(e.request.mode==='navigate')return Response.redirect(new URL('index.html?setup=1',base),302);return new Response('Spieldatei fehlt. Bitte die Schmiede-ZIP erneut installieren.',{status:404});})());return;
+   if(e.request.mode==='navigate')return Response.redirect(new URL('index.html?setup=1',base),302);return new Response('Spieldatei fehlt. Bitte die Spiel-ZIP erneut installieren.',{status:404});})());return;
  }
  e.respondWith((async()=>{const cache=await caches.open(SHELL_CACHE),cached=await cache.match(url.href,{ignoreSearch:true});if(cached)return e.request.method==='HEAD'?new Response(null,{headers:cached.headers}):cached;if(e.request.mode==='navigate'&&url.pathname===base.pathname)return cache.match(new URL('index.html',base));return fetch(e.request);})());
 });

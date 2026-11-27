@@ -3,6 +3,7 @@ import { openZip } from './zip.js';
 const store = globalThis.TalkscapeInstallStore;
 const input = document.querySelector('#packageFile');
 const status = document.querySelector('#installStatus');
+const title = document.querySelector('h1').textContent;
 const progress = document.querySelector('#installProgress');
 const panel = document.querySelector('#installedPanel');
 const playLink = panel.querySelector('a');
@@ -29,14 +30,18 @@ async function install(file) {
   input.disabled = true;
   progress.hidden = false;
   progress.removeAttribute('value');
-  status.textContent = 'Schmiede-ZIP wird geprüft …';
+  status.textContent = 'Spiel-ZIP wird geprüft …';
   let candidate;
   try {
     const expected = await fetch('./package-manifest.json').then(response => response.json());
     const archive = await openZip(file);
-    const paths = Object.entries(expected.files);
+    const stylePath = expected.root + 'styles.css';
+    const styleHash = archive.entries.has(stylePath) ? await fingerprint(await archive.read(stylePath)) : null;
+    const match = styleHash !== expected.files['styles.css'] && styleHash === expected.previous?.['styles.css']
+      ? expected.previous : expected.files;
+    const paths = Object.entries(match);
     if (!paths.every(([path]) => archive.entries.has(expected.root + path))) {
-      throw new Error('Bitte die vollständige ZIP zu „The Broken Sword“ auswählen.');
+      throw new Error(`Bitte die vollständige ZIP zu „${title}“ auswählen.`);
     }
     const previous = await store.read();
     candidate = store.prefix + 'game-' + crypto.randomUUID();
@@ -45,7 +50,7 @@ async function install(file) {
     progress.value = 0;
     for (const [path, digest] of paths) {
       const bytes = await archive.read(expected.root + path);
-      if (await fingerprint(bytes) !== digest) throw new Error('Die ZIP passt nicht zu dieser Version der Schmiede.');
+      if (await fingerprint(bytes) !== digest) throw new Error('Die ZIP passt nicht zu dieser Ausgabe.');
       const type = mime[path.split('.').at(-1).toLowerCase()] ?? 'application/octet-stream';
       await cache.put(address(path), new Response(bytes, {
         headers: { 'Content-Type': type, 'Content-Length': String(bytes.length), 'Accept-Ranges': 'bytes' }
@@ -56,7 +61,7 @@ async function install(file) {
     await store.write({cacheName: candidate, count: paths.length});
     candidate = null;
     panel.hidden = false;
-    status.textContent = 'Die Schmiede ist spielbereit. Du kannst sie jetzt offline öffnen.';
+    status.textContent = `„${title}“ ist spielbereit. Du kannst es jetzt offline öffnen.`;
     playLink.focus();
     if (previous) await caches.delete(previous.cacheName).catch(() => {});
   } catch (error) {
@@ -105,7 +110,7 @@ try {
     status.textContent = 'Öffne zuerst das Home-Bildschirm-Symbol. Dort kannst du die ZIP auswählen.';
   } else {
     input.disabled = false;
-    status.textContent = installed ? 'Die Schmiede ist auf diesem Gerät installiert.' : 'Bereit für die Schmiede-ZIP.';
+    status.textContent = installed ? `„${title}“ ist auf diesem Gerät installiert.` : `Bereit für die ZIP zu „${title}“.`;
   }
 } catch (error) {
   status.textContent = `Einrichtung noch nicht möglich. ${error.message}`;

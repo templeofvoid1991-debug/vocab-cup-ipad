@@ -35,7 +35,11 @@ async function install(file) {
   try {
     const expected = await fetch('./package-manifest.json').then(response => response.json());
     const archive = await openZip(file);
-    const paths = Object.entries(expected.files);
+    const stylePath = expected.root + 'styles.css';
+    const styleHash = archive.entries.has(stylePath) ? await fingerprint(await archive.read(stylePath)) : null;
+    const match = styleHash !== expected.files['styles.css'] && styleHash === expected.previous?.['styles.css']
+      ? expected.previous : expected.files;
+    const paths = Object.entries(match);
     if (!paths.every(([path]) => archive.entries.has(expected.root + path))) {
       throw new Error(`Bitte die vollständige ZIP zu „${title}“ auswählen.`);
     }
