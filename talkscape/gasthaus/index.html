@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1d1511">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gasthaus">
+  <title>One Room Left · iPad-Installation</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <a href="https://lessonarcade.de/" aria-label="Lesson Arcade" target="_blank" rel="noopener">
+        <img src="lesson-arcade.svg" width="45" height="37" alt="">
+      </a>
+      <p>Talkscape · Fourways</p>
+    </header>
+    <h1>One Room Left</h1>
+    <section id="installedPanel" hidden>
+      <a class="primary" href="game/index.html">Gasthaus starten</a>
+    </section>
+    <p id="homeScreen">Öffne in Safari <strong>Teilen → Zum Home-Bildschirm</strong> wähle ggf. <strong>Als Web-App öffnen</strong> und starte Talkscape über das neue Symbol.</p>
+    <label class="file-label" for="packageFile">Gasthaus-ZIP aus „Dateien“ auswählen</label>
+    <input id="packageFile" type="file" accept=".zip,application/zip" disabled>
+    <p class="note">Die ZIP bleibt auf deinem Gerät. Lass Talkscape bei der Installation geöffnet.</p>
+    <progress id="installProgress" hidden></progress>
+    <p id="installStatus" role="status">Einrichtung wird geladen …</p>
+  </main>
+  <script src="storage.js"></script>
+  <script type="module" src="installer.js"></script>
+</body>
+</html>

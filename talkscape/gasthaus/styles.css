@@ -1,0 +1,14 @@
+:root {color-scheme: dark; font-family: system-ui, sans-serif; background: #1d1511; color: #fff2d9}
+body {margin: 0; padding: clamp(22px, 6vw, 84px); background: radial-gradient(ellipse at top left, #422a1b, #1d1511 67%); min-height: 100svh; box-sizing: border-box}
+main {max-width: 38rem; margin-inline: auto}
+header {display: flex; gap: 1.35rem; align-items: center; color: #ecc486; letter-spacing: .055em}
+header a {display: grid; place-content: center; width: 48px; height: 48px}
+h1 {margin: .24em 0 .56em; font: 600 clamp(43px, 6.2vw, 66px)/.98 Georgia, serif; text-wrap: balance}
+p {font-size: 1rem; line-height: 1.55}
+.file-label {display: block; margin-block: 1.6rem .5rem; font-weight: 620}
+input {max-width: 100%; min-height: 44px; font: inherit}
+input::file-selector-button, .primary {min-height: 44px; margin-inline-end: .6rem; padding: .5em 1em; border: 0; border-radius: 5px; box-sizing: border-box; background: #ecc486; color: #24180f; font: inherit; font-weight: 650; cursor: pointer}
+.primary {display: inline-flex; align-items: center; text-decoration: none}
+.note {color: #d9c3a7; font-size: .9rem}
+progress {width: 100%; accent-color: #ecc486}
+:focus-visible {outline: 2px solid #ffe2a7; outline-offset: 5px}
